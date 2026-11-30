@@ -8,3 +8,4 @@ exclude:
   - instructions.md
   - Gemfile
   - Gemfile.lock
+  - tools

@@ -16,11 +16,33 @@ nav:
   - label: "Contact"
     href: "#contact"
 
+jump:                     # keyboard jump menu (Ctrl/⌘ K or "/")
+  enabled: true
+  label: "Jump to"
+  placeholder: "Search sections, roles, projects, skills"
+  empty: "Nothing matches that."
+  kinds:
+    section: "Section"
+    role: "Role"
+    project: "Project"
+    skill: "Filter projects"
+    action: "Action"
+  actions:                # shortcuts listed in the menu
+    copy_email: "Copy email address"
+    resume: "Download résumé"
+    github: "Open GitHub"
+    linkedin: "Open LinkedIn"
+
+share:                    # copy-link controls (heading anchors, filtered project links)
+  copy_link: "Copy link"
+  copied: "Link copied"
+
 meta:
-  resume_label: "Resume"
+  resume_label: "Résumé"
   description: "Faraz Mazhar is a Managing Consultant in Data & AI Engineering with 8+ years building scalable data platforms and agentic AI systems on AWS and Azure."
   favicon: "assets/favicon.png"
   theme_color: "#F6F7F9"
+  og_image: "assets/og-image.png"   # 1200×630 social preview; regenerate with tools/og
 
 hero:
   headline: "Data engineering and agentic AI, at enterprise scale."
@@ -147,7 +169,7 @@ skills:
     - name: "Apache Spark and Databricks"
       icon: "spark"
       category: "Data and processing"
-      keys: ["apache spark", "databricks"]
+      keys: ["apache spark", "databricks", "pyspark"]
     - name: "Delta Lake and data lakes"
       icon: "database"
       category: "Data and processing"
@@ -196,11 +218,16 @@ projects:
   description: "Flagship platforms I designed and built from scratch."
   filter_prefix: "Showing projects that use"
   filter_clear: "Show all projects"
+  filter_count: "{n} of {total}"
   items:
     - category: "Agentic AI"
       title: "PartnerLinq - Agentic Framework"
-      # 3–4 short stage names drawn as a small architecture sketch.
-      flow: ["Request", "Supervisor", "Agents", "Answer"]
+      # 3–4 stages drawn as an architecture sketch. A stage is a name, or {label, icon, note, core}.
+      flow:
+        - {label: "Request", icon: "terminal", note: "A task from a user or service"}
+        - {label: "Supervisor", icon: "workflow", note: "Dynamic orchestrator", core: true}
+        - {label: "Agents", icon: "agents", note: "Advertise their capabilities"}
+        - {label: "Answer", icon: "check", note: "Composed at runtime"}
       description: "A metadata-driven framework for building and running a fleet of AI agents. Each agent's bespoke logic lives in its own module, while shared behavior — registration, configuration, invocation, and runtime observability — is driven by metadata, so onboarding a new agent is a focused implementation plus configuration. Its centerpiece is a **dynamic orchestrator** that composes workflows at runtime from the **capabilities** agents advertise, solving problems no pre-defined workflow covers."
       subindustry:
         - "Agent Orchestration"
@@ -215,7 +242,11 @@ projects:
       url: "#"
     - category: "Data engineering"
       title: "PartnerLinq - Data Framework"
-      flow: ["Ingest", "Canonical", "Semantic", "Serve"]
+      flow:
+        - {label: "Ingest", icon: "stream", note: "20+ deployable modules"}
+        - {label: "Canonical", icon: "schema", note: "JSON DSL compiled to Spark", core: true}
+        - {label: "Semantic", icon: "layers", note: "Business model layer"}
+        - {label: "Serve", icon: "table", note: "Materialized for apps"}
       description: "A metadata-driven Spark framework on Databricks that runs the platform's full data lifecycle across 20+ independently deployable modules. Transformations live entirely in metadata: a JSON DSL engine compiles recursive operation trees to Spark at runtime on top of **canonical** and **semantic** model layers, so a new tenant needs configuration, not code. Also handles ML orchestration, policy enforcement, lineage tracking, and materialization."
       subindustry:
         - "Lakehouse"
@@ -233,7 +264,11 @@ projects:
       url: "#"
     - category: "System integration"
       title: "PartnerLinq - Visibility - Integration API"
-      flow: ["Client", "Gateway", "Tenant secrets", "Databricks"]
+      flow:
+        - {label: "Client", icon: "terminal", note: "One API for every job"}
+        - {label: "Gateway", icon: "api", note: "Idempotent job submission", core: true}
+        - {label: "Tenant secrets", icon: "lock", note: "Resolved at runtime"}
+        - {label: "Databricks", icon: "spark", note: "Isolated pipelines"}
       description: "The multi-tenant gateway that routes jobs into Databricks pipelines with full tenant isolation, resolving each client's credentials from cloud secrets at runtime. One API covers ingestion, **canonical** runs and validation, serving, extraction, ML training, cloning, and archival — with idempotent job submission, process-flow lifecycle management, Kafka event propagation, and Azure Data Factory integration."
       subindustry:
         - "Pipeline Orchestration"
@@ -251,7 +286,10 @@ projects:
       url: "#"
     - category: "Metadata API"
       title: "PartnerLinq - Visibility - Metadata API"
-      flow: ["GraphQL / REST", "Metadata API", "Metastore"]
+      flow:
+        - {label: "GraphQL / REST", icon: "api", note: "Typed queries, legacy CRUD"}
+        - {label: "Metadata API", icon: "metadata", note: "Single source of truth", core: true}
+        - {label: "Metastore", icon: "database", note: "Multi-schema store"}
       description: "The platform's single source of truth for business data models, pipeline configuration, run history, and ML experiments. It serves two audiences: **GraphQL** for composable, typed queries from orchestration services, and **REST** CRUD endpoints for legacy clients — all backed by a multi-schema store spanning metastore, versioning, models, annotations, and lineage."
       subindustry:
         - "Lineage"
@@ -265,7 +303,10 @@ projects:
       url: "#"
     - category: "Analytics query engine"
       title: "PartnerLinq - Visibility - Query Builder"
-      flow: ["Grid model", "SQL builder", "SQL Server"]
+      flow:
+        - {label: "Grid model", icon: "table", note: "Columns, filters, sorts"}
+        - {label: "SQL builder", icon: "code", note: "Parameterized per request", core: true}
+        - {label: "SQL Server", icon: "database", note: "Pivots, CTEs, time series"}
       description: "A metadata-driven SQL engine behind the platform's interactive grids and planning apps. It turns a grid model — columns, filters, sorts, run context — into parameterized SQL at request time, supporting pivots and group-bys, CTE chaining, time-series generation, run-to-run comparisons, optimistic row locking, and Excel export, all driven by feed metadata from the **semantic** catalog."
       subindustry:
         - "Data Application"
