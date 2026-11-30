@@ -13,6 +13,13 @@
     <meta property="og:title" content="{{ p.title }}" />
     <meta property="og:description" content="{{ p.meta.description }}" />
     <meta property="og:url" content="{{ site.url }}/" />
+    {% if p.meta.og_image %}
+    <meta property="og:image" content="{{ site.url }}/{{ p.meta.og_image }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{ p.name }}: {{ p.role }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {% endif %}
     <meta name="theme-color" content="{{ p.meta.theme_color }}" />
     <link rel="icon" href="{{ p.meta.favicon }}" type="image/png" />
     <script>
@@ -171,12 +178,300 @@
 
       /* Skills filter projects */
       .project {
+        position: relative;
+        background: #f6f7f9; /* cards pass over each other while reordering */
         transition: opacity 240ms ease;
+      }
+      .project.is-match {
+        z-index: 1;
       }
       .project.is-dim {
         opacity: 0.3;
       }
       .project.is-match .project-title {
+        color: #0f766e;
+      }
+
+      /* Nav résumé: tucked away while the hero's download button is on screen.
+         The grid track animates the button's real width, so the hand-off has no dead time. */
+      .nav-resume {
+        display: grid;
+        grid-template-columns: 1fr;
+        transition: grid-template-columns 560ms cubic-bezier(0.22, 1, 0.36, 1), margin-left 560ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .nav-resume > a {
+        min-width: 0;
+        overflow: hidden;
+        transition: opacity 360ms ease 160ms, transform 560ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+      }
+      html.js .nav-resume:not(.is-shown) {
+        grid-template-columns: 0fr;
+        margin-left: -0.5rem; /* swallow the flex gap */
+      }
+      html.js .nav-resume:not(.is-shown) > a {
+        opacity: 0;
+        transform: translateX(12px);
+        transition: opacity 200ms ease, transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Reading progress: a hairline under the nav, driven by scroll (no JS) */
+      .progress {
+        display: none;
+      }
+      @supports (animation-timeline: scroll()) {
+        @media (prefers-reduced-motion: no-preference) {
+          .progress {
+            display: block;
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 2px;
+            background: #0f766e;
+            transform-origin: 0 50%;
+            animation: progress-grow linear both;
+            animation-timeline: scroll(root);
+          }
+        }
+      }
+      @keyframes progress-grow {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
+      /* Project architecture sketch: icon tiles on a rail. The project's own component
+         (core) is teal; the ends are ink. Hovering a project sends a packet down the rail. */
+      .flow-wrap {
+        position: relative;
+        margin-top: 1rem;
+        --tile: 30px;
+      }
+      .flow {
+        display: flex;
+        flex-direction: column;
+      }
+      .flow-stage {
+        position: relative;
+        display: grid;
+        grid-template-columns: var(--tile) minmax(0, 1fr);
+        column-gap: 12px;
+        align-items: start;
+        padding-bottom: 20px;
+      }
+      .flow-stage:last-child {
+        padding-bottom: 0;
+      }
+      .flow-tile {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--tile);
+        height: var(--tile);
+        background: #fff;
+        border: 1px solid #d8dce2;
+        color: #4e5663;
+        transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+      }
+      .flow-stage:first-child .flow-tile,
+      .flow-stage:last-child .flow-tile {
+        border-color: rgba(20, 24, 31, 0.5);
+        color: #14181f;
+      }
+      .flow-stage.is-core .flow-tile {
+        border-color: #0f766e;
+        color: #0f766e;
+        box-shadow: 3px 3px 0 rgba(15, 118, 110, 0.16);
+      }
+      .flow-tile.is-lit {
+        background: #0f766e;
+        border-color: #0f766e;
+        color: #fff;
+      }
+      .flow-num {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .flow-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding-top: 4px;
+      }
+      .flow-label {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #14181f;
+      }
+      .flow-stage.is-core .flow-label {
+        color: #0f766e;
+      }
+      .flow-note {
+        font-size: 13px;
+        line-height: 1.35;
+        color: #4e5663;
+      }
+      /* rail + arrowhead between tiles */
+      .flow-stage:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        left: calc(var(--tile) / 2 - 0.5px);
+        top: var(--tile);
+        bottom: 0;
+        width: 1px;
+        background: rgba(78, 86, 99, 0.45);
+      }
+      .flow-stage:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: calc(var(--tile) / 2 - 3px);
+        bottom: 2px;
+        width: 6px;
+        height: 6px;
+        border-right: 1px solid rgba(78, 86, 99, 0.7);
+        border-bottom: 1px solid rgba(78, 86, 99, 0.7);
+        transform: rotate(45deg);
+      }
+      .flow-packet {
+        position: absolute;
+        left: calc(var(--tile) / 2 - 3px);
+        top: 0;
+        width: 6px;
+        height: 6px;
+        background: #0f766e;
+        opacity: 0;
+        pointer-events: none;
+      }
+      /* Phones: the same sketch laid out left to right, notes hidden */
+      @media (max-width: 899px) {
+        .flow-wrap {
+          margin-top: 0.75rem;
+          --tile: 28px;
+        }
+        .flow {
+          flex-direction: row;
+        }
+        .flow-stage {
+          flex: 1 1 0;
+          grid-template-columns: minmax(0, 1fr);
+          justify-items: center;
+          row-gap: 6px;
+          padding-bottom: 0;
+          text-align: center;
+        }
+        .flow-text {
+          align-items: center;
+          padding-top: 0;
+        }
+        .flow-label {
+          font-size: 13px;
+        }
+        .flow-note,
+        .flow-packet {
+          display: none;
+        }
+        .flow-stage:not(:last-child)::before {
+          left: calc(50% + var(--tile) / 2);
+          top: calc(var(--tile) / 2);
+          bottom: auto;
+          width: calc(100% - var(--tile));
+          height: 1px;
+        }
+        .flow-stage:not(:last-child)::after {
+          left: calc(150% - var(--tile) / 2 - 7px);
+          top: calc(var(--tile) / 2 - 3px);
+          bottom: auto;
+          transform: rotate(-45deg);
+        }
+      }
+
+      /* Copy-link anchors beside headings */
+      .anchor {
+        margin-left: 0.5rem;
+        font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+        font-size: 0.75em;
+        font-weight: 500;
+        color: #4e5663;
+        opacity: 0;
+        transition: opacity 160ms ease, color 160ms ease;
+        vertical-align: 0.1em;
+      }
+      [data-anchor]:hover .anchor,
+      .anchor:focus-visible,
+      .anchor.is-copied {
+        opacity: 1;
+      }
+      .anchor:hover,
+      .anchor.is-copied {
+        color: #0f766e;
+      }
+      @media (hover: none) {
+        .anchor {
+          display: none;
+        }
+      }
+
+      /* Hero stack items that filter projects */
+      .stack-link {
+        text-decoration: underline;
+        text-decoration-color: rgba(15, 118, 110, 0.35);
+        text-underline-offset: 3px;
+        transition: color 160ms ease, text-decoration-color 160ms ease;
+      }
+      .stack-link:hover {
+        color: #0f766e;
+        text-decoration-color: #0f766e;
+      }
+
+      /* Jump menu (Ctrl/⌘ K) */
+      .jump {
+        width: min(640px, calc(100% - 2rem));
+        max-width: none;
+        margin: 12vh auto auto;
+        padding: 0;
+        border: 1px solid #d8dce2;
+        background: #fff;
+        color: #14181f;
+        box-shadow: 0 24px 48px -16px rgba(20, 24, 31, 0.28);
+      }
+      .jump::backdrop {
+        background: rgba(20, 24, 31, 0.28);
+      }
+      .jump[open] {
+        animation: jump-in 160ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      @keyframes jump-in {
+        from {
+          opacity: 0;
+          transform: translateY(-6px);
+        }
+      }
+      .jump-opt {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.55rem 1rem 0.55rem calc(1rem - 2px);
+        border-left: 2px solid transparent;
+        cursor: pointer;
+      }
+      .jump-opt[aria-selected="true"] {
+        background: #f6f7f9;
+        border-left-color: #0f766e;
+      }
+      .jump-kind {
+        flex: none;
+        font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+        font-size: 14px;
+        color: #4e5663;
+      }
+      .jump-opt[aria-selected="true"] .jump-kind {
         color: #0f766e;
       }
 
@@ -236,6 +531,8 @@
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-7-6.6-7-12a7 7 0 0 1 14 0c0 5.4-7 12-7 12z"/><rect x="10" y="7.5" width="4" height="4"/></symbol>
       <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-12 2.5-12 7"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="13" height="13"/><path d="M16.5 16.5l5 5"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v3"/></symbol>
       <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19"/><path d="M7.5 10.5V17M7.5 7v.5M11.5 17v-6.5M11.5 13.5c0-1.7 1.3-3 2.75-3s2.75 1.3 2.75 3V17"/></symbol>
     </svg>
     <a
@@ -254,13 +551,30 @@
           {% endfor %}
         </div>
         <div class="flex items-center gap-2">
-          <a
-            href="{{ p.hero.resume_url }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="bg-ink text-white px-4 py-2 text-[15px] font-semibold hover:bg-accent transition-colors"
-            >{{ p.meta.resume_label }}</a
+          {% if p.jump.enabled %}
+          <button
+            type="button"
+            id="jump-open"
+            hidden
+            aria-haspopup="dialog"
+            aria-controls="jump"
+            aria-label="{{ p.jump.label }}"
+            class="inline-flex items-center gap-2 bg-white border border-rule px-3 py-[7px] text-[15px] text-sub hover:border-ink hover:text-ink transition-colors"
           >
+            <svg class="skill-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="hidden lg:inline">{{ p.jump.label }}</span>
+            <kbd data-jump-key class="hidden sm:inline font-cond text-[13px] leading-5 border border-rule px-1.5">Ctrl K</kbd>
+          </button>
+          {% endif %}
+          <div id="nav-resume" class="nav-resume">
+            <a
+              href="{{ p.hero.resume_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bg-ink text-white text-[15px] font-semibold hover:bg-accent"
+              ><span class="block px-4 py-2 whitespace-nowrap">{{ p.meta.resume_label }}</span></a
+            >
+          </div>
           <button
             type="button"
             id="nav-toggle"
@@ -281,9 +595,10 @@
           {% endfor %}
         </div>
       </div>
+      <div class="progress" aria-hidden="true"></div>
     </nav>
 
-    <main id="main" class="max-w-[1200px] mx-auto px-6 md:px-12">
+    <main id="main" data-copy-link="{{ p.share.copy_link }}" data-copied="{{ p.share.copied }}" class="max-w-[1200px] mx-auto px-6 md:px-12">
       <!-- Opening -->
       <section id="about" class="doc scroll-mt-20 pt-12 md:pt-16 pb-10 md:pb-14">
         <aside class="intro-margin order-2 md:order-none font-cond text-[15px] leading-normal text-sub">
@@ -302,7 +617,7 @@
               {% for g in p.hero.stack.groups %}
               <div class="flex gap-3 md:block">
                 <dt class="w-[6.25rem] shrink-0 md:w-auto font-medium text-ink/80">{{ g.label }}</dt>
-                <dd>{% for item in g.items %}<span class="whitespace-nowrap">{{ item }}</span>{% unless forloop.last %}, {% endunless %}{% endfor %}</dd>
+                <dd>{% for item in g.items %}<span class="whitespace-nowrap" data-stack-item>{{ item }}</span>{% unless forloop.last %}, {% endunless %}{% endfor %}</dd>
               </div>
               {% endfor %}
             </dl>
@@ -317,8 +632,9 @@
               href="{{ p.hero.resume_url }}"
               target="_blank"
               rel="noopener noreferrer"
+              id="hero-resume"
               class="bg-ink text-white font-semibold px-5 py-3 hover:bg-accent transition-colors"
-              >Download resume</a
+              >Download résumé</a
             >
             <a
               href="{{ p.hero.github_url }}"
@@ -339,12 +655,14 @@
       <!-- Experience -->
       <section id="experience" class="scroll-mt-20 border-t border-rule pt-14 md:pt-20 pb-6">
         <header class="doc mb-6">
-          <h2 class="text-2xl font-semibold tracking-[-0.01em] leading-tight">{{ p.experience.heading }}</h2>
+          <h2 data-anchor class="text-2xl font-semibold tracking-[-0.01em] leading-tight">{{ p.experience.heading }}</h2>
           <p class="measure text-sub md:pt-1.5">{{ p.experience.description }}</p>
         </header>
         {% for job in p.experience.jobs %}
         {% assign job_index = forloop.index %}
-        <article class="doc border-t border-rule py-10">
+        {% assign job_company = job.company | split: " - " | first %}
+        {% assign job_slug = job.slug | default: "" %}{% if job_slug == "" %}{% assign job_slug = job.title | append: " " | append: job_company | slugify %}{% endif %}
+        <article id="{{ job_slug }}" class="doc scroll-mt-20 border-t border-rule py-10">
           <div class="font-cond text-[15px] text-sub">
             <p class="{% if job.current %}text-accent font-medium live-dot{% endif %} mb-4">{{ job.year }}</p>
             <span class="inline-flex h-10 w-28 bg-white border border-rule px-2 py-1.5 items-center justify-center">
@@ -352,7 +670,7 @@
             </span>
           </div>
           <div class="min-w-0">
-            <h3 class="text-2xl font-semibold tracking-[-0.01em] leading-snug">{{ job.title }}</h3>
+            <h3 data-anchor class="text-2xl font-semibold tracking-[-0.01em] leading-snug">{{ job.title }}</h3>
             <p class="text-sub mb-5">{{ job.company }}</p>
             {% if job.focus %}
             <ul class="flex flex-wrap gap-1.5 mb-7" aria-label="Focus areas">
@@ -404,7 +722,7 @@
       <!-- Skills -->
       <section id="skills" class="scroll-mt-20 border-t border-rule pt-14 md:pt-20 pb-20">
         <header class="doc mb-10">
-          <h2 class="text-2xl font-semibold tracking-[-0.01em] leading-tight">{{ p.skills.heading }}</h2>
+          <h2 data-anchor class="text-2xl font-semibold tracking-[-0.01em] leading-tight">{{ p.skills.heading }}</h2>
           <p class="measure text-sub md:pt-1.5">{{ p.skills.description }}</p>
         </header>
         {% assign skill_groups = p.skills.items | group_by: "category" %}
@@ -419,6 +737,7 @@
                 type="button"
                 class="skill-chip inline-flex items-center gap-2 bg-white border border-rule px-3 py-1.5 text-[15px] text-ink hover:border-ink aria-pressed:bg-ink aria-pressed:text-white aria-pressed:border-ink transition-colors"
                 data-keys="{{ skill.keys | join: '|' | downcase }}"
+                data-skill="{{ skill.name | slugify }}"
                 aria-pressed="false"
               >
                 {% if skill.icon %}<svg class="skill-icon" aria-hidden="true"><use href="#i-{{ skill.icon }}"/></svg>{% endif %}{{ skill.name }}
@@ -436,26 +755,39 @@
       <!-- Projects -->
       <section id="projects" class="scroll-mt-20 border-t border-rule pt-14 md:pt-20 pb-6">
         <header class="doc mb-6">
-          <h2 class="text-2xl font-semibold tracking-[-0.01em] leading-tight">{{ p.projects.heading }}</h2>
+          <h2 data-anchor class="text-2xl font-semibold tracking-[-0.01em] leading-tight">{{ p.projects.heading }}</h2>
           <div>
             <p class="measure text-sub md:pt-1.5">{{ p.projects.description }}</p>
             <div id="project-filter" hidden class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1" aria-live="polite">
-              <p class="text-sub">{{ p.projects.filter_prefix }} <strong id="project-filter-name" class="text-ink font-semibold"></strong></p>
+              <p class="text-sub">{{ p.projects.filter_prefix }} <strong id="project-filter-name" class="text-ink font-semibold"></strong> <span id="project-filter-count" class="font-cond text-[15px] ml-1" data-template="{{ p.projects.filter_count }}"></span></p>
+              <button type="button" id="project-filter-copy" hidden data-copy="{{ p.share.copy_link }}" data-copied="{{ p.share.copied }}" class="text-[15px] font-medium text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent">{{ p.share.copy_link }}</button>
               <button type="button" id="project-filter-clear" class="text-[15px] font-medium text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent">{{ p.projects.filter_clear }}</button>
             </div>
           </div>
         </header>
         {% for project in p.projects.items %}
         {% assign match_terms = project.subindustry | concat: project.tags | join: "|" | downcase %}
-        <article class="project doc border-t border-rule py-10" data-match="{{ match_terms }}">
+        {% assign project_slug = project.slug | default: "" %}{% if project_slug == "" %}{% assign project_slug = project.title | slugify %}{% endif %}
+        <article id="{{ project_slug }}" class="project doc scroll-mt-20 border-t border-rule py-10" data-match="{{ match_terms }}">
           <div class="font-cond text-[15px] text-sub">
             <p class="font-semibold text-ink mb-1">{{ project.category }}</p>
             {% if project.flow %}
-            <p aria-label="Architecture: {{ project.flow | join: ', then ' }}">{{ project.flow | join: " → " }}</p>
+            <div class="flow-wrap">
+              <ol class="flow" aria-label="Architecture">
+                {% for stage in project.flow %}
+                {% if stage.label %}{% assign s_label = stage.label %}{% assign s_icon = stage.icon %}{% assign s_note = stage.note %}{% assign s_core = stage.core %}{% else %}{% assign s_label = stage %}{% assign s_icon = nil %}{% assign s_note = nil %}{% assign s_core = false %}{% endif %}
+                <li class="flow-stage{% if s_core %} is-core{% endif %}">
+                  <span class="flow-tile" aria-hidden="true">{% if s_icon %}<svg class="skill-icon"><use href="#i-{{ s_icon }}"/></svg>{% else %}<span class="flow-num">{{ forloop.index }}</span>{% endif %}</span>
+                  <span class="flow-text"><span class="flow-label">{{ s_label }}</span>{% if s_note %}<span class="flow-note">{{ s_note }}</span>{% endif %}</span>
+                </li>
+                {% endfor %}
+              </ol>
+              <span class="flow-packet" aria-hidden="true"></span>
+            </div>
             {% endif %}
           </div>
           <div class="min-w-0">
-            <h3 class="project-title text-2xl font-semibold tracking-[-0.01em] leading-snug mb-4 transition-colors">{{ project.title }}</h3>
+            <h3 data-anchor class="project-title text-2xl font-semibold tracking-[-0.01em] leading-snug mb-4 transition-colors">{{ project.title }}</h3>
             <div class="measure prose-doc text-ink/85 leading-relaxed mb-6 [&>p]:m-0">{{ project.description | markdownify }}</div>
             <ul class="flex flex-wrap gap-1.5" aria-label="Technologies">
               {% for sub in project.subindustry %}
@@ -473,7 +805,7 @@
       <!-- Credentials -->
       <section id="credentials" class="scroll-mt-20 border-t border-rule pt-14 md:pt-20 pb-6">
         <header class="doc mb-6">
-          <h2 class="text-2xl font-semibold tracking-[-0.01em] leading-tight">{{ p.credentials.heading }}</h2>
+          <h2 data-anchor class="text-2xl font-semibold tracking-[-0.01em] leading-tight">{{ p.credentials.heading }}</h2>
         </header>
         {% for edu in p.education.items %}
         <div class="doc border-t border-rule py-7">
@@ -500,7 +832,7 @@
 
       <!-- Contact -->
       <section id="contact" class="doc scroll-mt-20 border-t border-rule pt-14 md:pt-20 pb-24">
-        <h2 class="text-2xl font-semibold tracking-[-0.01em] leading-tight">Contact</h2>
+        <h2 data-anchor class="text-2xl font-semibold tracking-[-0.01em] leading-tight">Contact</h2>
         <div class="measure">
           <p class="text-3xl md:text-[2.5rem] leading-tight tracking-[-0.02em] font-semibold mb-5">{{ p.contact.heading }}</p>
           <p class="text-lg text-sub mb-2">{{ p.contact.availability }}</p>
@@ -546,9 +878,94 @@
       </div>
     </footer>
 
+    {% if p.jump.enabled %}
+    <!-- Jump menu: built from the same data as the page -->
+    <dialog id="jump" class="jump" aria-label="{{ p.jump.label }}">
+      <div class="flex items-center gap-3 border-b border-rule px-4">
+        <svg class="skill-icon text-sub" aria-hidden="true"><use href="#i-search"/></svg>
+        <input
+          id="jump-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="jump-list"
+          aria-autocomplete="list"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="{{ p.jump.placeholder }}"
+          class="flex-1 min-w-0 h-14 border-0 bg-transparent px-0 text-[17px] text-ink placeholder:text-sub/70 focus:ring-0 focus:outline-none"
+        />
+        <kbd class="font-cond text-[13px] leading-5 text-sub border border-rule px-1.5">Esc</kbd>
+      </div>
+      <ul id="jump-list" role="listbox" aria-label="{{ p.jump.label }}" class="max-h-[min(60vh,420px)] overflow-y-auto py-2">
+        {% for link in p.nav %}
+        <li role="option" class="jump-opt" data-href="{{ link.href }}" data-text="{{ link.label | append: ' ' | append: p.jump.kinds.section | downcase | escape }}"><span class="truncate">{{ link.label }}</span><span class="jump-kind">{{ p.jump.kinds.section }}</span></li>
+        {% endfor %}
+        {% assign a = p.jump.actions %}
+        {% if a.copy_email %}<li role="option" class="jump-opt" data-copy-value="{{ p.contact.email }}" data-copied="{{ p.contact.copied_label }}" data-text="{{ a.copy_email | append: ' email mail ' | append: p.jump.kinds.action | downcase | escape }}"><span class="truncate inline-flex items-center gap-2"><svg class="skill-icon text-sub" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>{{ a.copy_email }}</span></span><span class="jump-kind">{{ p.jump.kinds.action }}</span></li>{% endif %}
+        {% if a.resume %}<li role="option" class="jump-opt" data-url="{{ p.hero.resume_url }}" data-text="{{ a.resume | append: ' resume cv pdf ' | append: p.jump.kinds.action | downcase | escape }}"><span class="truncate inline-flex items-center gap-2"><svg class="skill-icon text-sub" aria-hidden="true"><use href="#i-metadata"/></svg>{{ a.resume }}</span><span class="jump-kind">{{ p.jump.kinds.action }}</span></li>{% endif %}
+        {% if a.github %}<li role="option" class="jump-opt" data-url="{{ p.contact.github_url }}" data-text="{{ a.github | append: ' code ' | append: p.jump.kinds.action | downcase | escape }}"><span class="truncate inline-flex items-center gap-2"><svg class="skill-icon text-sub" aria-hidden="true"><use href="#i-git"/></svg>{{ a.github }}</span><span class="jump-kind">{{ p.jump.kinds.action }}</span></li>{% endif %}
+        {% if a.linkedin %}<li role="option" class="jump-opt" data-url="{{ p.contact.linkedin_url }}" data-text="{{ a.linkedin | append: ' ' | append: p.jump.kinds.action | downcase | escape }}"><span class="truncate inline-flex items-center gap-2"><svg class="skill-icon text-sub" aria-hidden="true"><use href="#i-linkedin"/></svg>{{ a.linkedin }}</span><span class="jump-kind">{{ p.jump.kinds.action }}</span></li>{% endif %}
+        {% for job in p.experience.jobs %}
+        {% assign job_company = job.company | split: " - " | first %}
+        {% assign job_slug = job.slug | default: "" %}{% if job_slug == "" %}{% assign job_slug = job.title | append: " " | append: job_company | slugify %}{% endif %}
+        <li role="option" class="jump-opt" data-href="#{{ job_slug }}" data-text="{{ job.title | append: ' ' | append: job.company | append: ' ' | append: p.jump.kinds.role | downcase | escape }}"><span class="truncate">{{ job.title }} <span class="text-sub">· {{ job.company }}</span></span><span class="jump-kind">{{ p.jump.kinds.role }}</span></li>
+        {% endfor %}
+        {% for project in p.projects.items %}
+        {% assign terms = project.subindustry | concat: project.tags | join: " " %}
+        {% assign project_slug = project.slug | default: "" %}{% if project_slug == "" %}{% assign project_slug = project.title | slugify %}{% endif %}
+        <li role="option" class="jump-opt" data-href="#{{ project_slug }}" data-text="{{ project.title | append: ' ' | append: project.category | append: ' ' | append: terms | append: ' ' | append: p.jump.kinds.project | downcase | escape }}"><span class="truncate">{{ project.title }}</span><span class="jump-kind">{{ p.jump.kinds.project }}</span></li>
+        {% endfor %}
+        {% for skill in p.skills.items %}{% if skill.keys %}
+        <li role="option" class="jump-opt" data-skill="{{ skill.name | slugify }}" data-text="{{ skill.name | append: ' ' | append: p.jump.kinds.skill | downcase | escape }}"><span class="truncate inline-flex items-center gap-2">{% if skill.icon %}<svg class="skill-icon text-sub" aria-hidden="true"><use href="#i-{{ skill.icon }}"/></svg>{% endif %}{{ skill.name }}</span><span class="jump-kind">{{ p.jump.kinds.skill }}</span></li>
+        {% endif %}{% endfor %}
+      </ul>
+      <p id="jump-empty" hidden class="px-4 py-6 text-sub">{{ p.jump.empty }}</p>
+      <p id="jump-status" class="sr-only" aria-live="polite"></p>
+    </dialog>
+    {% endif %}
+
     <script>
       (function () {
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Eased in-page scrolling ----------
+           Native smooth scroll is short and abrupt on long jumps; this eases in and out,
+           scales the duration with distance, and stops the moment the visitor scrolls. */
+        var scrollFrame = 0;
+        function stopScroll() { cancelAnimationFrame(scrollFrame); }
+        function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+        function scrollToEl(el, instant) {
+          if (!el) return;
+          var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var target = Math.max(0, Math.min(max, el.getBoundingClientRect().top + window.scrollY - margin));
+          stopScroll();
+          if (reduce || instant) { window.scrollTo({ top: target, behavior: "instant" }); return; }
+          var from = window.scrollY;
+          var dist = target - from;
+          if (Math.abs(dist) < 2) return;
+          var duration = Math.min(1200, 450 + Math.sqrt(Math.abs(dist)) * 13);
+          var t0 = performance.now();
+          (function step(now) {
+            var t = Math.min(1, (now - t0) / duration);
+            window.scrollTo({ top: from + dist * easeInOut(t), behavior: "instant" });
+            if (t < 1) scrollFrame = requestAnimationFrame(step);
+          })(t0);
+        }
+        ["wheel", "touchstart"].forEach(function (type) {
+          window.addEventListener(type, stopScroll, { passive: true });
+        });
+        document.addEventListener("click", function (e) {
+          var a = e.target.closest('a[href^="#"]');
+          if (!a || e.defaultPrevented || a.classList.contains("anchor") || e.metaKey || e.ctrlKey || e.shiftKey) return;
+          var id = a.getAttribute("href").slice(1);
+          var el = id && id !== "main" && document.getElementById(id);
+          if (!el) return;
+          e.preventDefault();
+          history.pushState(null, "", "#" + id);
+          scrollToEl(el);
+        });
 
         /* ---------- Mobile menu ---------- */
         var toggle = document.getElementById("nav-toggle");
@@ -612,32 +1029,254 @@
         var projects = document.querySelectorAll(".project");
         var filterBar = document.getElementById("project-filter");
         var filterName = document.getElementById("project-filter-name");
-        function applyFilter(chip) {
+        var filterCount = document.getElementById("project-filter-count");
+        var projectOrder = Array.prototype.slice.call(projects);
+
+        /* Matching projects move to the top. motion (vanilla build) animates the move
+           as a spring; without it, or with reduced motion, they simply reorder. */
+        var motionReady = reduce
+          ? Promise.resolve(null)
+          : import("https://cdn.jsdelivr.net/npm/motion@14.14.0/+esm")
+              .then(function (m) { return m.animate; })
+              .catch(function () { return null; });
+
+        function reorder(order, instant) {
+          var parent = projectOrder[0] && projectOrder[0].parentNode;
+          if (!parent) return;
+          if (instant) {
+            order.forEach(function (p) { parent.appendChild(p); });
+            return;
+          }
+          motionReady.then(function (animate) {
+            var before = new Map();
+            projectOrder.forEach(function (p) { before.set(p, p.getBoundingClientRect().top); });
+            order.forEach(function (p) { parent.appendChild(p); });
+            if (!animate) return;
+            order.forEach(function (p) {
+              var dy = before.get(p) - p.getBoundingClientRect().top;
+              if (Math.abs(dy) < 1) return;
+              animate(p, { y: [dy, 0] }, { type: "spring", visualDuration: 0.5, bounce: 0.1 });
+            });
+          });
+        }
+
+        /* Match count: "{n} of {total}", where {n} rolls with NumberFlow when it loads */
+        var countTemplate = filterCount.dataset.template.split("{n}");
+        var countNum = document.createElement("span");
+        var countTotal = document.createElement("span");
+        filterCount.textContent = "· " + countTemplate[0];
+        filterCount.appendChild(countNum);
+        filterCount.appendChild(countTotal);
+        if (!reduce) {
+          import("https://cdn.jsdelivr.net/npm/number-flow@0.6.2/+esm")
+            .then(function () {
+              var flow = document.createElement("number-flow");
+              if (typeof flow.update !== "function") return;
+              flow.update(Number(countNum.textContent) || 0);
+              countNum.replaceWith(flow);
+              countNum = flow;
+            })
+            .catch(function () {});
+        }
+        function setCount(n) {
+          if (typeof countNum.update === "function") countNum.update(n);
+          else countNum.textContent = n;
+          countTotal.textContent = (countTemplate[1] || "").replace("{total}", projectOrder.length);
+        }
+
+        /* The active filter lives in the URL (?skill=…#projects), so it can be shared */
+        function syncUrl(chip) {
+          var url = new URL(location.href);
+          if (chip) {
+            url.searchParams.set("skill", chip.dataset.skill);
+            url.hash = "projects";
+          } else {
+            url.searchParams.delete("skill");
+          }
+          history.replaceState(null, "", url.pathname + url.search + url.hash);
+        }
+        function findChip(term) {
+          term = String(term || "").toLowerCase().trim();
+          if (!term) return null;
+          var spaced = term.replace(/[-_+]+/g, " ");
+          var list = Array.prototype.slice.call(chips);
+          return (
+            list.find(function (c) { return c.dataset.skill === term; }) ||
+            list.find(function (c) {
+              return c.dataset.keys.split("|").some(function (k) { return k === term || k === spaced; });
+            }) ||
+            null
+          );
+        }
+
+        function applyFilter(chip, instant) {
           chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+          syncUrl(chip);
           if (!chip) {
             filterBar.hidden = true;
             projects.forEach(function (p) { p.classList.remove("is-dim", "is-match"); });
+            reorder(projectOrder, instant);
             return;
           }
           var keys = chip.dataset.keys.split("|");
-          projects.forEach(function (p) {
+          var hits = [];
+          var misses = [];
+          projectOrder.forEach(function (p) {
             var hit = keys.some(function (k) { return p.dataset.match.indexOf(k) !== -1; });
             p.classList.toggle("is-match", hit);
             p.classList.toggle("is-dim", !hit);
+            (hit ? hits : misses).push(p);
           });
           filterName.textContent = chip.textContent.trim();
           filterBar.hidden = false;
+          setCount(hits.length);
+          reorder(hits.concat(misses), instant);
+          if (!instant) setTimeout(function () { hits.forEach(function (p) { runFlow(p); }); }, 650);
+        }
+        function scrollToProjects(instant) {
+          scrollToEl(document.getElementById("projects"), instant);
         }
         chips.forEach(function (chip) {
           chip.addEventListener("click", function () {
             var wasActive = chip.getAttribute("aria-pressed") === "true";
             applyFilter(wasActive ? null : chip);
-            if (!wasActive) document.getElementById("projects").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+            if (!wasActive) scrollToProjects();
           });
         });
         document.getElementById("project-filter-clear").addEventListener("click", function () {
           applyFilter(null);
         });
+
+        /* Opened from a shared link: apply the filter before the visitor sees the list */
+        var sharedChip = findChip(new URLSearchParams(location.search).get("skill"));
+        if (sharedChip) {
+          applyFilter(sharedChip, true);
+          window.addEventListener("load", function () { scrollToProjects(true); });
+        }
+
+        /* ---------- Flow sketch: a packet runs the rail, lighting each stage it reaches ---------- */
+        var wide = window.matchMedia("(min-width: 900px)");
+        function runFlow(project) {
+          var wrap = project.querySelector(".flow-wrap");
+          if (!wrap || reduce || !wide.matches || wrap._running) return;
+          var packet = wrap.querySelector(".flow-packet");
+          var tiles = Array.prototype.slice.call(wrap.querySelectorAll(".flow-tile"));
+          if (tiles.length < 2 || !packet.animate) return;
+          wrap._running = true;
+          var base = wrap.getBoundingClientRect().top;
+          var ys = tiles.map(function (t) { var r = t.getBoundingClientRect(); return r.top - base + r.height / 2 - 3; });
+          var hop = 420;
+          var dwell = 180;
+          var total = (tiles.length - 1) * (hop + dwell) + dwell;
+          var frames = [];
+          ys.forEach(function (y, i) {
+            var at = i * (hop + dwell);
+            frames.push({ transform: "translateY(" + y + "px)", opacity: i === 0 ? 0 : 1, offset: at / total });
+            if (i < ys.length - 1) frames.push({ transform: "translateY(" + y + "px)", opacity: 1, offset: (at + dwell) / total, easing: "cubic-bezier(0.65, 0, 0.35, 1)" });
+          });
+          frames.push({ transform: "translateY(" + ys[ys.length - 1] + "px)", opacity: 0, offset: 1 });
+          packet.animate(frames, { duration: total, fill: "none" }).finished.then(function () { wrap._running = false; }, function () { wrap._running = false; });
+          tiles.forEach(function (t, i) {
+            setTimeout(function () {
+              t.classList.add("is-lit");
+              setTimeout(function () { t.classList.remove("is-lit"); }, i === tiles.length - 1 ? 700 : 380);
+            }, i * (hop + dwell));
+          });
+        }
+        projectOrder.forEach(function (p) {
+          p.addEventListener("mouseenter", function () { runFlow(p); });
+          p.addEventListener("focusin", function () { runFlow(p); });
+        });
+
+        /* ---------- Copy helpers (filter link, heading anchors) ---------- */
+        var canCopy = !!(navigator.clipboard && window.isSecureContext);
+        var mainEl = document.getElementById("main");
+        function copyAndFlash(text, el, setLabel, done) {
+          navigator.clipboard.writeText(text).then(function () {
+            setLabel(mainEl.dataset.copied);
+            el.classList.add("is-copied");
+            clearTimeout(el._flash);
+            el._flash = setTimeout(function () {
+              done();
+              el.classList.remove("is-copied");
+            }, 1600);
+          });
+        }
+
+        var filterCopy = document.getElementById("project-filter-copy");
+        if (canCopy) {
+          filterCopy.hidden = false;
+          filterCopy.addEventListener("click", function () {
+            copyAndFlash(
+              location.href,
+              filterCopy,
+              function (t) { filterCopy.textContent = t; },
+              function () { filterCopy.textContent = filterCopy.dataset.copy; }
+            );
+          });
+        }
+
+        /* ---------- Heading anchors: copy a link to that part of the page ---------- */
+        document.querySelectorAll("[data-anchor]").forEach(function (h) {
+          var host = h.closest("[id]");
+          if (!host) return;
+          var a = document.createElement("a");
+          a.className = "anchor";
+          a.href = "#" + host.id;
+          a.textContent = "#";
+          a.setAttribute("aria-label", mainEl.dataset.copyLink);
+          h.appendChild(a);
+          a.addEventListener("click", function (e) {
+            if (!canCopy) return;
+            e.preventDefault();
+            history.replaceState(null, "", location.pathname + "#" + host.id);
+            copyAndFlash(
+              location.origin + location.pathname + "#" + host.id,
+              a,
+              function (t) { a.textContent = t; },
+              function () { a.textContent = "#"; }
+            );
+          });
+        });
+
+        /* ---------- Hero stack: items with a matching skill filter become links ---------- */
+        document.querySelectorAll("[data-stack-item]").forEach(function (item) {
+          var term = item.textContent.trim().toLowerCase();
+          var chip =
+            findChip(term) ||
+            Array.prototype.slice.call(chips).find(function (c) {
+              return c.dataset.keys.split("|").some(function (k) {
+                return (k.length > 3 && term.indexOf(k) !== -1) || (term.length > 3 && k.indexOf(term) !== -1);
+              });
+            });
+          if (!chip) return;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "stack-link whitespace-nowrap";
+          btn.textContent = item.textContent;
+          btn.addEventListener("click", function () {
+            if (chip.getAttribute("aria-pressed") !== "true") applyFilter(chip);
+            scrollToProjects();
+          });
+          item.replaceWith(btn);
+        });
+
+        /* ---------- Nav résumé: only once the hero's download button scrolls away ---------- */
+        var heroResume = document.getElementById("hero-resume");
+        var navResume = document.getElementById("nav-resume");
+        if (navResume && !(heroResume && "IntersectionObserver" in window)) navResume.classList.add("is-shown");
+        if (heroResume && navResume && "IntersectionObserver" in window) {
+          var tuck = function (hide) {
+            navResume.classList.toggle("is-shown", !hide);
+            navResume.inert = hide;
+            if (hide) navResume.setAttribute("aria-hidden", "true");
+            else navResume.removeAttribute("aria-hidden");
+          };
+          new IntersectionObserver(
+            function (entries) { tuck(entries[0].isIntersecting); },
+            { rootMargin: "-64px 0px 0px 0px" }
+          ).observe(heroResume);
+        }
 
         /* ---------- Copy email ---------- */
         var copyBtn = document.getElementById("copy-email");
@@ -656,6 +1295,124 @@
                 copyBtn.classList.remove("text-accent", "border-accent");
               }, 1600);
             });
+          });
+        }
+
+        /* ---------- Jump menu (Ctrl/⌘ K, or "/") ---------- */
+        var jump = document.getElementById("jump");
+        if (jump && typeof jump.showModal === "function") {
+          var opener = document.getElementById("jump-open");
+          var input = document.getElementById("jump-input");
+          var empty = document.getElementById("jump-empty");
+          var opts = Array.prototype.slice.call(jump.querySelectorAll(".jump-opt"));
+          var visible = opts;
+          var active = -1;
+          var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+          var keyHint = opener.querySelector("[data-jump-key]");
+          if (keyHint) keyHint.textContent = isMac ? "⌘K" : "Ctrl K";
+          opener.hidden = false;
+          opts.forEach(function (o, i) { o.id = "jump-opt-" + i; o.setAttribute("aria-selected", "false"); });
+
+          function setActive(i, scroll) {
+            if (active >= 0 && visible[active]) visible[active].setAttribute("aria-selected", "false");
+            active = i;
+            if (i < 0) { input.removeAttribute("aria-activedescendant"); return; }
+            visible[i].setAttribute("aria-selected", "true");
+            input.setAttribute("aria-activedescendant", visible[i].id);
+            if (scroll) visible[i].scrollIntoView({ block: "nearest" });
+          }
+          function search() {
+            var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            if (active >= 0 && visible[active]) visible[active].setAttribute("aria-selected", "false");
+            visible = opts.filter(function (o) {
+              var ok = words.every(function (w) { return o.dataset.text.indexOf(w) !== -1; });
+              o.hidden = !ok;
+              return ok;
+            });
+            empty.hidden = visible.length > 0;
+            active = -1;
+            setActive(visible.length ? 0 : -1, true);
+          }
+          function openJump() {
+            if (jump.open) return;
+            input.value = "";
+            search();
+            jump.showModal();
+            input.focus();
+          }
+          var jumpStatus = document.getElementById("jump-status");
+          if (!canCopy) {
+            opts = opts.filter(function (o) {
+              if (!o.dataset.copyValue) return true;
+              o.remove();
+              return false;
+            });
+          }
+          function choose(o) {
+            if (o.dataset.copyValue) {
+              var label = o.querySelector("[data-label]");
+              var original = label.textContent;
+              navigator.clipboard.writeText(o.dataset.copyValue).then(function () {
+                label.textContent = o.dataset.copied;
+                jumpStatus.textContent = o.dataset.copied;
+                setTimeout(function () {
+                  jump.close();
+                  label.textContent = original;
+                  jumpStatus.textContent = "";
+                }, 700);
+              });
+              return;
+            }
+            jump.close();
+            if (o.dataset.url) {
+              window.open(o.dataset.url, "_blank", "noopener");
+              return;
+            }
+            if (o.dataset.skill) {
+              var chip = document.querySelector('.skill-chip[data-skill="' + o.dataset.skill + '"]');
+              if (chip && chip.getAttribute("aria-pressed") !== "true") chip.click();
+              else scrollToEl(document.getElementById("projects"));
+              return;
+            }
+            var target = document.querySelector(o.dataset.href);
+            if (!target) return;
+            history.pushState(null, "", o.dataset.href);
+            scrollToEl(target);
+          }
+
+          opener.addEventListener("click", openJump);
+          document.addEventListener("keydown", function (e) {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+              e.preventDefault();
+              if (jump.open) jump.close();
+              else openJump();
+              return;
+            }
+            var el = document.activeElement;
+            var typing = el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+            if (e.key === "/" && !jump.open && !typing) {
+              e.preventDefault();
+              openJump();
+            }
+          });
+          input.addEventListener("input", search);
+          input.addEventListener("keydown", function (e) {
+            if (!visible.length) return;
+            if (e.key === "ArrowDown") { e.preventDefault(); setActive((active + 1) % visible.length, true); }
+            else if (e.key === "ArrowUp") { e.preventDefault(); setActive((active - 1 + visible.length) % visible.length, true); }
+            else if (e.key === "Enter" && active >= 0) { e.preventDefault(); choose(visible[active]); }
+          });
+          var list = document.getElementById("jump-list");
+          list.addEventListener("mousemove", function (e) {
+            var o = e.target.closest(".jump-opt");
+            if (o && visible.indexOf(o) !== active) setActive(visible.indexOf(o), false);
+          });
+          list.addEventListener("click", function (e) {
+            var o = e.target.closest(".jump-opt");
+            if (o) choose(o);
+          });
+          jump.addEventListener("click", function (e) {
+            if (e.target === jump) jump.close();
           });
         }
       })();

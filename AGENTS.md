@@ -19,6 +19,9 @@ But `profile.yml` is optional. Someone can drop in a completely different `index
 - **Jekyll** processes everything in the repo (`.html`, `.md`, `_data/`, `_layouts/`, `_includes/`) into `_site/`
 - **Tailwind CSS** via CDN (`<script src="https://cdn.tailwindcss.com">`) — runs in-browser, no build step
 - **Google Fonts** (IBM Plex Sans, IBM Plex Sans Condensed) loaded via CDN `<link>`
+- **motion** (vanilla ESM build, `motion@14.14.0` from jsDelivr) is imported lazily for the project
+  reorder spring only. If it fails to load, or the visitor prefers reduced motion, projects reorder without animating.
+  **NumberFlow** (`number-flow@0.6.2`, same CDN) rolls the filter match count; it is skipped under reduced motion too
 - Icons are small inline SVGs (no icon font). Skill icons live in one `<svg>` sprite at the top of
   `<body>`: 24px grid, 1.5 stroke, square caps, `currentColor` only (monochrome, so they invert on pressed chips)
 
@@ -28,7 +31,15 @@ name: ""
 title: ""
 role: ""
 nav: []              # [{label, href}]
-meta: {description: "", favicon: "", resume_label: "", theme_color: ""}
+meta: {description: "", favicon: "", resume_label: "", theme_color: "", og_image: ""}
+jump:                # Ctrl/⌘ K (or "/") jump menu; options built from nav, jobs, projects, keyed skills
+  enabled: true
+  label: ""
+  placeholder: ""
+  empty: ""
+  kinds: {section: "", role: "", project: "", skill: "", action: ""}
+  actions: {copy_email: "", resume: "", github: "", linkedin: ""}   # omit one to drop it
+share: {copy_link: "", copied: ""}   # heading "#" anchors and the filter's "Copy link"
 hero:
   headline: ""
   description: ""
@@ -56,6 +67,7 @@ experience:
       title: ""
       company: ""
       company_logo: ""   # path to assets/logos/...
+      slug: ""           # optional; link id. Default: title + company before " - " (managing-consultant-systems-limited)
       current: false     # mint dot + mint year
       focus: []          # optional tag chips
       groups:            # title may be "" for an untitled group
@@ -70,6 +82,7 @@ skills:
       icon: ""           # optional; name of an inline SVG symbol (#i-<name>) in index.html:
                          # agents, workflow, metadata, function, spark, database, stream, schema,
                          # terminal, table, code, api, cloud, schedule, layers, container
+                         # (also in the sprite: mail, copy, check, pin, git, linkedin, search, lock)
       keys: []           # optional; lowercase substrings matched against project
                          # subindustry + tags. With keys the chip filters projects.
 projects:
@@ -77,10 +90,14 @@ projects:
   description: ""
   filter_prefix: ""
   filter_clear: ""
+  filter_count: ""     # "{n} of {total}"; matching projects move to the top
   items:
     - category: ""
       title: ""
-      flow: []           # 3–4 short stage names drawn as an architecture sketch
+      slug: ""           # optional; link id. Default: title slugified (partnerlinq-agentic-framework)
+      flow:              # 3–4 stages, drawn as icon tiles on a rail (left to right on phones)
+        - {label: "", icon: "", note: "", core: false}   # or just "Label"; icon = sprite name;
+                                                          # core → teal (the project's own component)
       description: ""    # supports **bold** via markdownify filter
       subindustry: []    # brighter outlined chips
       tags: []           # muted outlined chips
@@ -127,9 +144,27 @@ footer:
 - Type: IBM Plex Sans for everything; IBM Plex Sans Condensed (`font-cond`) for margin metadata and chips.
   Sentence case labels, no all-caps eyebrows
 - Motion: one orchestrated moment (the opening reads in once). Everything else responds to the visitor
-  (show more, skill filter, copy email). All motion respects `prefers-reduced-motion`
+  (show more, skill filter + project reorder, copy email, jump menu). All motion respects `prefers-reduced-motion`
 - Expired certs get `grayscale` on the badge + `opacity-60` on the row + muted year
 - Company logos sit in fixed-size white badges (`h-10 w-28`) so different logo shapes match
+
+## Page behaviour worth knowing
+- In-page jumps (nav, jump menu, filters) use an eased JS scroll that scales with distance and
+  stops when the visitor scrolls; reduced motion jumps instantly
+- Hovering or focusing a project (or it matching a filter) sends a teal packet down its flow rail,
+  lighting each stage; wide screens only, never under reduced motion
+- The nav résumé button stays tucked away (grid track at 0fr) while the hero's download button is on screen
+- Skill filters live in the URL: `?skill=<chip slug or any key>#projects` opens with that filter applied
+- Hero stack items that match a skill chip's keys become filter links (matching happens in JS)
+- A 2px teal reading-progress line under the nav uses CSS scroll timelines (no JS; hidden where unsupported)
+
+## Social preview image
+`assets/og-image.png` (1200×630) is rendered from `profile.yml` with Satori. Regenerate after changing
+the name, headline or role facts:
+```bash
+cd tools/og && npm install && npm run build
+```
+`tools/` is excluded from the Jekyll build.
 
 ## How to Run
 ```bash

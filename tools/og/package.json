@@ -1,0 +1,16 @@
+{
+  "name": "og-image",
+  "private": true,
+  "type": "module",
+  "description": "Renders assets/og-image.png (1200x630 social preview) from _data/profile.yml",
+  "scripts": {
+    "build": "node generate.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.2.0",
+    "@fontsource/ibm-plex-sans-condensed": "^5.2.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "js-yaml": "^4.1.0",
+    "satori": "^0.18.0"
+  }
+}
