@@ -152,6 +152,8 @@ footer:
 ## Page behaviour worth knowing
 - In-page jumps (nav, jump menu, filters) use an eased JS scroll that scales with distance and
   stops when the visitor scrolls; reduced motion jumps instantly
+- Mouse-wheel scrolling glides (exponential ease toward the target). Trackpad-like input, zoom,
+  horizontal scroll, open dialogs and inner scrollers stay native; off under reduced motion
 - Hovering or focusing a project (or it matching a filter) sends a teal packet down its flow rail,
   lighting each stage; wide screens only, never under reduced motion
 - The nav résumé button stays tucked away (grid track at 0fr) while the hero's download button is on screen

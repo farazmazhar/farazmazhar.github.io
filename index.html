@@ -944,6 +944,7 @@
           var max = document.documentElement.scrollHeight - window.innerHeight;
           var target = Math.max(0, Math.min(max, el.getBoundingClientRect().top + window.scrollY - margin));
           stopScroll();
+          stopWheel();
           if (reduce || instant) { window.scrollTo({ top: target, behavior: "instant" }); return; }
           var from = window.scrollY;
           var dist = target - from;
@@ -956,9 +957,53 @@
             if (t < 1) scrollFrame = requestAnimationFrame(step);
           })(t0);
         }
-        ["wheel", "touchstart"].forEach(function (type) {
-          window.addEventListener(type, stopScroll, { passive: true });
-        });
+        window.addEventListener("touchstart", function () { stopScroll(); stopWheel(); }, { passive: true });
+
+        /* ---------- Smooth wheel scrolling ----------
+           Mouse-wheel notches glide to their target instead of stepping. Trackpads already
+           have their own momentum, so their small, sideways-drifting deltas pass through
+           natively (and latch native for a moment, to cover the momentum tail). Zoom,
+           horizontal scroll, open dialogs and inner scrollers are left alone, and any
+           scroll we did not make (scrollbar drag, keys) cancels the glide. */
+        var wheelFrame = 0, wheelTarget = null, wheelPos = 0, wheelTime = 0, padUntil = 0;
+        function stopWheel() { cancelAnimationFrame(wheelFrame); wheelFrame = 0; wheelTarget = null; }
+        function innerScroller(el, dy) {
+          for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+            var oy = getComputedStyle(el).overflowY;
+            if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 1 &&
+                (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return true;
+          }
+          return false;
+        }
+        function wheelStep(now) {
+          if (Math.abs(window.scrollY - wheelPos) > 2) { stopWheel(); return; }
+          var dt = Math.max(0, Math.min(64, now - wheelTime)); /* rAF time can predate the event */
+          wheelTime = now;
+          wheelPos += (wheelTarget - wheelPos) * (1 - Math.exp(-dt / 120));
+          if (Math.abs(wheelTarget - wheelPos) < 0.5) wheelPos = wheelTarget;
+          window.scrollTo({ top: wheelPos, behavior: "instant" });
+          if (wheelPos === wheelTarget) { stopWheel(); return; }
+          wheelFrame = requestAnimationFrame(wheelStep);
+        }
+        window.addEventListener("wheel", function (e) {
+          stopScroll();
+          if (reduce || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) { stopWheel(); return; }
+          var now = performance.now();
+          var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight * 0.9 : 1);
+          if (e.deltaMode === 0 && (e.deltaX !== 0 || Math.abs(dy) < 40)) padUntil = now + 400;
+          if (now < padUntil || !dy || document.querySelector("dialog[open]") || innerScroller(e.target, dy)) {
+            stopWheel();
+            return;
+          }
+          e.preventDefault();
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          wheelTarget = Math.max(0, Math.min(max, (wheelTarget === null ? window.scrollY : wheelTarget) + dy));
+          if (!wheelFrame) {
+            wheelPos = window.scrollY;
+            wheelTime = now;
+            wheelFrame = requestAnimationFrame(wheelStep);
+          }
+        }, { passive: false });
         document.addEventListener("click", function (e) {
           var a = e.target.closest('a[href^="#"]');
           if (!a || e.defaultPrevented || a.classList.contains("anchor") || e.metaKey || e.ctrlKey || e.shiftKey) return;
