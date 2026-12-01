@@ -119,6 +119,7 @@ education:
     - degree: ""
       school: ""
       year: ""
+      logo_url: ""       # optional; crest/logo beside the degree, same size as cert badges
 certifications:
   items:
     - name: ""
