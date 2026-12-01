@@ -339,6 +339,7 @@ education:
     - degree: "BS (Hons.) Computer Science"
       school: "Punjab University College of Information Technology (PUCIT)"
       year: "2014 – 2018"
+      logo_url: "assets/logos/pucit.png"
 
 certifications:
   items:
