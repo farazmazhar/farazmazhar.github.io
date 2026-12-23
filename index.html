@@ -25,32 +25,12 @@
     <script>
       document.documentElement.classList.add("js");
     </script>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap"
       rel="stylesheet"
     />
-    <script id="tailwind-config">
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              paper: "#F6F7F9",
-              ink: "#14181F",
-              sub: "#4E5663",
-              rule: "#D8DCE2",
-              accent: "#0F766E",
-            },
-            fontFamily: {
-              body: ['"IBM Plex Sans"', "system-ui", "sans-serif"],
-              cond: ['"IBM Plex Sans Condensed"', '"IBM Plex Sans"', "system-ui", "sans-serif"],
-            },
-          },
-        },
-      };
-    </script>
     <style>
       .contact-icon{width:22px!important;height:22px!important}
       .skill-icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
@@ -506,6 +486,8 @@
         }
       }
     </style>
+    <!-- Compiled Tailwind, after the styles above so its utilities win. Rebuild: tools/css -->
+    <style>{% include tailwind.css %}</style>
   </head>
   <body class="bg-paper text-ink">
     <!-- Monochrome line icons, referenced by name from profile.yml (skills[].icon) -->

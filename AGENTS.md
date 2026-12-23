@@ -6,6 +6,7 @@ This is a Jekyll static site with a light, design-document-style single-page por
 ```
 _data/profile.yml   ←  all personal content lives here (this template uses it, but optional)
 index.html          ←  single-page template with Liquid loops — replaceable with any Jekyll/static page
+_includes/          ←  tailwind.css, compiled from the classes in index.html (don't edit by hand)
 assets/             ←  static files (logos, badges, resume PDF, fonts)
 _site/              ←  Jekyll output (auto-generated, gitignored)
 ```
@@ -17,7 +18,10 @@ But `profile.yml` is optional. Someone can drop in a completely different `index
 
 ## Universal Stack (applies regardless of template)
 - **Jekyll** processes everything in the repo (`.html`, `.md`, `_data/`, `_layouts/`, `_includes/`) into `_site/`
-- **Tailwind CSS** via CDN (`<script src="https://cdn.tailwindcss.com">`) — runs in-browser, no build step
+- **Tailwind CSS** 3.4 is compiled ahead of time into `_includes/tailwind.css` (committed, because GitHub Pages
+  has no build step for it) and inlined at the end of `<head>`, after the hand-written `<style>` so utilities win.
+  **Rebuild after adding or changing any class in `index.html`** (see "Compiled CSS"); a class missing from that
+  file has no effect. Another template can use its own CSS setup instead
 - **Google Fonts** (IBM Plex Sans, IBM Plex Sans Condensed) loaded via CDN `<link>`
 - **motion** (vanilla ESM build, `motion@14.14.0` from jsDelivr) is imported lazily for the project
   reorder spring only. If it fails to load, or the visitor prefers reduced motion, projects reorder without animating.
@@ -133,7 +137,7 @@ footer:
 ```
 
 ## Key Styling Conventions
-- Light "design document" look, defined in `<script id="tailwind-config">`:
+- Light "design document" look, defined in `tools/css/tailwind.config.cjs`:
   `paper #F6F7F9` (page), `ink #14181F` (text, primary buttons), `sub #4E5663` (secondary text),
   `rule #D8DCE2` (hairlines, borders), `accent #0F766E` (deep teal) (the one accent: links, active nav, current/live state,
   highlights, focus ring). White (`bg-white`) for chips, inputs and secondary buttons
@@ -160,6 +164,11 @@ footer:
 - Skill filters live in the URL: `?skill=<chip slug or any key>#projects` opens with that filter applied
 - Hero stack items that match a skill chip's keys become filter links (matching happens in JS)
 - A 2px teal reading-progress line under the nav uses CSS scroll timelines (no JS; hidden where unsupported)
+
+## Compiled CSS
+```bash
+cd tools/css && npm install && npm run build   # or: npm run watch, alongside jekyll serve
+```
 
 ## Social preview image
 `assets/og-image.png` (1200×630) is rendered from `profile.yml` with Satori. Regenerate after changing
