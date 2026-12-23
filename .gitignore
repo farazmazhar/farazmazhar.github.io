@@ -9,3 +9,4 @@ vendor/
 *.rbc
 .DS_Store
 tools/og/node_modules/
+tools/css/node_modules/
